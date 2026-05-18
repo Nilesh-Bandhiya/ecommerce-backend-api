@@ -19,14 +19,23 @@ const categorySchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    parentCategory: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Category',
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
 // Middleware to create slug from name before saving
-categorySchema.pre('save', function (next) {
-  this.slug = this.name.toLowerCase().split(' ').join('-');
-  next();
+categorySchema.pre('save', function () {
+  if (this.isModified('name')) {
+    this.slug = this.name
+      .toLowerCase()
+      .split(' ')
+      .join('-');
+  }
 });
 
 export const Category = mongoose.model('Category', categorySchema);
